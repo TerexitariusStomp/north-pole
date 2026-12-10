@@ -9,13 +9,15 @@ Workers Free with D1. The public source repository is
 <https://github.com/TerexitariusStomp/north-pole>; the app footer links to it
 with a GitHub icon on the login page, the public group page, and signed-in pages. A public
 CalFresh/BenefitsCal guide is linked from the camp hub; it explicitly leaves
-each individual responsible for their own application. `/api/health` returns `db: true`; Discord sign-in has been
-verified end to end, including a member whose Discord email differs from the
-member-row email. Discord is now the only member sign-in method: the login page
-shows only Discord, and the magic-link, email-OTP, and Google endpoints are
-disabled. Sign-in uses only the Discord user id: any member of the configured
-Mars College Discord guild is provisioned automatically, with no email matching
-or membership-card check. Camp opt-in, camp-owned meal notes, price provenance, receipt-linked
+each individual responsible for their own application. `/api/health` returns `db: true`. Discord sign-in was
+re-verified end to end on deployment `d0e4427b` with only the `identify` and
+`guilds` permissions; Discord no longer asks for or uses email access. Discord
+is now the only member sign-in method: the login page shows only Discord, and
+the magic-link, email-OTP, and Google endpoints are disabled. Sign-in uses only
+the Discord user id: any member of the configured Mars College Discord guild is
+provisioned automatically, with no email matching or membership-card check.
+First-time provisioning is implemented and SQL-checked, but still awaits a live
+test by a guild member who has no existing North Pole member row. Camp opt-in, camp-owned meal notes, price provenance, receipt-linked
 allocation, leftover allergen-status fields, ordering, shopping, and distribution
 are implemented. The installation is branded as North Pole with its own polar
 supply-crate logo in the app, PWA icons, favicon, and email assets; the FlyLabs
