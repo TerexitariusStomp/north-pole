@@ -13,7 +13,9 @@ each individual responsible for their own application. `/api/health` returns `db
 verified end to end, including a member whose Discord email differs from the
 member-row email. Discord is now the only member sign-in method: the login page
 shows only Discord, and the magic-link, email-OTP, and Google endpoints are
-disabled. Camp opt-in, camp-owned meal notes, price provenance, receipt-linked
+disabled. Sign-in uses only the Discord user id: any member of the configured
+Mars College Discord guild is provisioned automatically, with no email matching
+or membership-card check. Camp opt-in, camp-owned meal notes, price provenance, receipt-linked
 allocation, leftover allergen-status fields, ordering, shopping, and distribution
 are implemented. The installation is branded as North Pole with its own polar
 supply-crate logo in the app, PWA icons, favicon, and email assets; the FlyLabs

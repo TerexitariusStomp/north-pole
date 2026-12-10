@@ -12,7 +12,7 @@ describe("Discord camp sign-in", () => {
     expect(discordCredentials({ ...env, DISCORD_CLIENT_SECRET: "" })).toBeNull();
   });
 
-  it("annotates guild membership and gives phone-only accounts a stable local address", async () => {
+  it("uses only the Discord user id as the email-shaped identity and annotates guild membership", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
       ok: true,
       json: async () => url.endsWith("/users/@me")
@@ -24,6 +24,25 @@ describe("Discord camp sign-in", () => {
     expect(result?.user.email).toBe("111222333444555666@discord-user.local");
     expect(result?.user.emailVerified).toBe(true);
     expect((result?.data as { northPoleGuildMember?: boolean }).northPoleGuildMember).toBe(true);
+  });
+
+  it("requests identify and guilds without Discord email access", () => {
+    const provider = discordProvider(discordCredentials(env)!);
+    expect(provider.disableDefaultScope).toBe(true);
+    expect(provider.scope).toEqual(["identify", "guilds"]);
+  });
+
+  it("does not use even a verified Discord email address for admission identity", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () => url.endsWith("/users/@me")
+        ? { id: "111222333444555666", username: "camper", global_name: null, discriminator: "0", avatar: null, verified: true, email: "person@example.com" }
+        : [{ id: env.DISCORD_GUILD_ID }],
+    })));
+    const provider = discordProvider(discordCredentials(env)!);
+    const result = await provider.getUserInfo({ accessToken: "token" });
+    expect(result?.user.email).toBe("111222333444555666@discord-user.local");
+    expect(result?.user.emailVerified).toBe(true);
   });
 
   it("fails closed when the guild list cannot be read", async () => {

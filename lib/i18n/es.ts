@@ -638,10 +638,10 @@ export const es: Strings = {
     confirmMessage: "Toca el botón para entrar. El enlace funciona una sola vez.",
     confirmButton: "Entrar",
     linkInvalid: "El enlace ya no es válido: puede que ya se haya usado o que haya caducado. Pide uno nuevo.",
-    accessDenied: "Acceso denegado: tu email no figura como socio habilitado.",
+    accessDenied: "Acceso denegado: usa una cuenta de Discord que pertenezca al servidor de Mars College.",
     attemptedEmail: (email: string) => `Has intentado entrar con: ${email}`,
     notMember:
-      "Para entrar necesitas una tarjeta de socio activa para el año en curso. Usa el mismo email con el que registraste tu tarjeta.",
+      "Para entrar debes ser miembro del servidor de Discord de Mars College. Usa la cuenta de Discord que usas en el servidor.",
     membershipInactive:
       "Tu tarjeta de socio no está activa para el año en curso. Si registraste tu tarjeta con otro email, entra con ese: un admin unirá después tus cuentas.",
     renewMembership: "Renueva tu tarjeta de socio",

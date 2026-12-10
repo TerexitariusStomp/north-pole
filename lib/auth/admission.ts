@@ -5,6 +5,7 @@ import { normalizeEmail } from "@/lib/member-email";
 import {
   hasActiveAdmin,
   provisionBootstrapAdmin,
+  provisionDiscordMember,
   provisionSignupMember,
   provisionVerifiedMember,
   recordMembershipCheck,
@@ -20,8 +21,8 @@ import { checkMembership, checkMembershipAny, isMembershipCheckEnabled, type Mem
 
 export type Admission =
   | { kind: "member"; memberId: string }
-  // A newcomer: a valid card, or the group's open sign-up.
-  | { kind: "provision"; via: "card" | "open" }
+  // A newcomer: a valid card, open sign-up, or verified Discord guild membership.
+  | { kind: "provision"; via: "card" | "open" | "discord" }
   // The first admin of a new installation (BOOTSTRAP_ADMIN_EMAIL).
   | { kind: "bootstrapAdmin" }
   | { kind: "deny"; error: LoginError };
@@ -177,27 +178,14 @@ export async function admitEmail(email: string, opts: { emailVerified: boolean }
 }
 
 
-// Discord admission is camp admission: the Discord id may be linked directly,
-// or Discord's verified address may match the member's login address. A
-// verified-address match links the Discord id once, so phone-only removal of
-// the address later does not orphan the account. No stranger is provisioned
-// through Discord.
-export async function admitDiscord(discordUserId: string, email: string, emailVerified: boolean): Promise<Admission> {
+// Discord admission is camp admission. The caller has already verified exact
+// guild membership with Discord; here the Discord user id is the only identity
+// key. An unknown guild member is provisioned as a camp member, never matched
+// or refused because of an email address or membership card.
+export async function admitDiscord(discordUserId: string): Promise<Admission> {
   if (!/^\d{5,25}$/.test(discordUserId)) return { kind: "deny", error: "AccessDenied" };
-  let member = await findMemberByDiscordId(discordUserId);
-  const address = normalizeEmail(email);
-  if (!member && emailVerified && address && !address.endsWith("@discord-user.local")) {
-    member = await findMemberByLoginEmail(address);
-    if (member && !member.discordUserId) {
-      try {
-        await getDb().update(members).set({ discordUserId }).where(eq(members.memberId, member.memberId));
-        member = { ...member, discordUserId };
-      } catch {
-        return { kind: "deny", error: "AccessDenied" };
-      }
-    }
-  }
-  if (!member) return { kind: "deny", error: "NotMember" };
+  const member = await findMemberByDiscordId(discordUserId);
+  if (!member) return { kind: "provision", via: "discord" };
   const decision = existingMemberSignIn(member, false, null);
   return decision.kind === "allow" ? { kind: "member", memberId: member.memberId } : { kind: "deny", error: decision.kind === "deny" ? decision.error : "AccessDenied" };
 }
@@ -207,6 +195,11 @@ export async function admitDiscord(discordUserId: string, email: string, emailVe
 export async function memberForNewSession(email: string, name: string | null, discordUserId?: string | null): Promise<string | null> {
   const discordMember = discordUserId ? await findMemberByDiscordId(discordUserId) : null;
   if (discordMember) return discordMember.active ? discordMember.memberId : null;
+  if (discordUserId) {
+    const provisioned = await provisionDiscordMember(discordUserId, name);
+    if (!provisioned.active) return null;
+    return (await findMemberByDiscordId(discordUserId))?.memberId ?? null;
+  }
   const found = await findMemberByLoginEmail(email);
   if (found) return found.active ? found.memberId : null;
   const admission = await admitEmail(email, { emailVerified: true });

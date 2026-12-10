@@ -7,6 +7,7 @@ import { appSettings, auditLog, members } from "@/lib/db/schema";
 import { DEFAULT_ROLE } from "@/lib/roles";
 import { fullNameFromProfile } from "./policy";
 import { isSignupRole, type SignupRole } from "./signup";
+import { discordLocalEmail } from "./discord";
 
 /** Base, least-privileged role given to self-onboarded members. */
 export const AUTO_PROVISION_ROLE = DEFAULT_ROLE;
@@ -123,6 +124,57 @@ export async function provisionSignupMember(
     .select({ active: members.active })
     .from(members)
     .where(or(eq(members.email, email), eq(members.aliasEmail, email)))
+    .limit(1);
+  return { active: Boolean(existing?.active) };
+}
+
+/**
+ * Creates the member row for a Discord user who belongs to the configured camp
+ * guild. Discord is the identity provider and membership gate, so the row does
+ * not depend on any email address: its login address is a stable local value
+ * derived from the Discord user id. Same race handling as the other
+ * auto-provisioning paths.
+ */
+export async function provisionDiscordMember(
+  discordUserId: string,
+  profileName: string | null | undefined,
+  now: Date = new Date(),
+): Promise<{ active: boolean }> {
+  if (!/^\d{5,25}$/.test(discordUserId)) return { active: false };
+  const db = getDb();
+  const email = discordLocalEmail(discordUserId);
+  const memberId = `mem_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+  const inserted = await db
+    .insert(members)
+    .values({
+      memberId,
+      fullName: fullNameFromProfile(profileName, email),
+      email,
+      aliasEmail: null,
+      role: AUTO_PROVISION_ROLE,
+      active: true,
+      discordUserId,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing()
+    .returning({ memberId: members.memberId });
+  if (inserted.length > 0) {
+    await db.insert(auditLog).values({
+      auditId: crypto.randomUUID(),
+      userEmail: "system",
+      action: "discord_provision_member",
+      entityType: "member",
+      entityId: memberId,
+      payloadJson: JSON.stringify({ role: AUTO_PROVISION_ROLE, reason: "Discord guild membership verified" }),
+      createdAt: now,
+    });
+    return { active: true };
+  }
+  const [existing] = await db
+    .select({ active: members.active })
+    .from(members)
+    .where(or(eq(members.discordUserId, discordUserId), eq(members.email, email), eq(members.aliasEmail, email)))
     .limit(1);
   return { active: Boolean(existing?.active) };
 }

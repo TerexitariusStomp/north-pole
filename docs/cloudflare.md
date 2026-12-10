@@ -25,9 +25,9 @@ The Worker uses the D1 binding `DB` from `wrangler.jsonc`. Secrets are set with 
 - `DISCORD_GUILD_ID`
 - `BOOTSTRAP_ADMIN_EMAIL` only for first bootstrap, then remove it
 
-Discord is the only member sign-in method. Email magic-link/OTP and Google sign-in endpoints are disabled. The Discord OAuth redirect is `<APP_BASE_URL>/api/auth/callback/discord`; sign-in requires `identify`, `email`, and `guilds`, checks exact membership in `DISCORD_GUILD_ID`, and never stores Discord access tokens.
+Discord is the only member sign-in method. Email magic-link/OTP and Google sign-in endpoints are disabled. The Discord OAuth redirect is `<APP_BASE_URL>/api/auth/callback/discord`; sign-in requires `identify` and `guilds`, checks exact membership in `DISCORD_GUILD_ID`, and never stores Discord access tokens or uses Discord email addresses for admission.
 
-A member is matched first by the Discord user id stored on their member row, then by verified email. This also supports Discord accounts without a public email address: enter their Discord user id on the member row.
+A member is matched only by the Discord user id stored on their member row. Guild members without a row are provisioned automatically with a stable Discord-derived local address; Discord email addresses are not requested or used.
 
 ## Current production notes
 

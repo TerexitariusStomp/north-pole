@@ -638,10 +638,10 @@ export const it = {
     confirmMessage: "Tocca il pulsante per entrare. Il link vale una sola volta.",
     confirmButton: "Entra",
     linkInvalid: "Il link non è più valido: può essere già stato usato o scaduto. Chiedine uno nuovo.",
-    accessDenied: "Accesso negato: la tua email non risulta tra i membri abilitati.",
+    accessDenied: "Accesso negato: usa un account Discord che fa parte del server di Mars College.",
     attemptedEmail: (email: string) => `Hai provato ad accedere con: ${email}`,
     notMember:
-      "Per accedere devi essere socio con la tessera attiva per l'anno in corso. Usa la stessa email con cui hai fatto la tessera.",
+      "Per entrare devi essere membro del server Discord di Mars College. Usa l'account Discord che usi nel server.",
     membershipInactive:
       "La tua tessera non risulta attiva per l'anno in corso. Se hai fatto la tessera con un altro indirizzo email, entra con quello: un admin unirà poi i tuoi account.",
     renewMembership: "Rinnova la tessera",

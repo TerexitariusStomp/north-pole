@@ -9,6 +9,7 @@ import { authAccounts, authRateLimits, authSessions, authUsers, authVerification
 import { normalizeEmail } from "@/lib/member-email";
 import { reportError } from "@/lib/observability";
 import { admitDiscord, admitEmail, findMemberByLoginEmail, memberForNewSession } from "./admission";
+import { discordLocalEmail } from "@/lib/membership/discord";
 import { AUTH_COOKIE_PREFIX } from "./cookie";
 import { DEFAULT_EMAIL_CAPS, mayEmail, type EmailCaps } from "./email-caps";
 import { authEmailKind, carriesLink, type AuthEmailKind } from "./email-kind";
@@ -107,15 +108,18 @@ async function discordJson<T>(path: string, accessToken: string): Promise<T | nu
   }
 }
 
-// Discord sign-in doubles as the camp gate: the token asks for guilds, and
-// the profile is annotated with membership of the one configured guild. The
-// token itself is never stored (databaseHooks below). A phone-only Discord
-// account gets a stable local address because Better Auth requires one.
+// Discord sign-in doubles as the camp gate: the token asks only for identify
+// and guilds, and the profile is annotated with membership of the configured
+// guild. The token itself is never stored (databaseHooks below). Better Auth
+// requires an email-shaped value, so every Discord identity gets a stable
+// local address keyed by its Discord user id; Discord email addresses are not
+// requested or used for admission.
 export function discordProvider(credentials: NonNullable<ReturnType<typeof discordCredentials>>) {
   return {
     clientId: credentials.clientId,
     clientSecret: credentials.clientSecret,
-    scope: ["guilds"],
+    disableDefaultScope: true,
+    scope: ["identify", "guilds"],
     async getUserInfo(token: { accessToken?: string | null }) {
       if (!token.accessToken) return null;
       const [profile, guilds] = await Promise.all([
@@ -129,14 +133,12 @@ export function discordProvider(credentials: NonNullable<ReturnType<typeof disco
         const format = profile.avatar.startsWith("a_") ? "gif" : "png";
         profile.image_url = `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.${format}`;
       }
-      const email = profile.email?.trim().toLowerCase() || `${profile.id}@discord-user.local`;
-      const localIdentity = !profile.email?.trim();
       profile.northPoleGuildMember = guilds.some((guild) => guild?.id === credentials.guildId);
       return {
         user: {
           name: profile.global_name || profile.username || "Discord member",
-          email,
-          emailVerified: localIdentity ? true : profile.verified === true,
+          email: discordLocalEmail(profile.id),
+          emailVerified: true,
           image: profile.image_url,
         },
         data: profile,
@@ -246,7 +248,7 @@ export function createAuth(db: Db, options: CreateAuthOptions) {
             if (source.method === "oauth" && source.oauth?.providerId === "discord") {
               const profile = source.oauth.profile as DiscordProfile | undefined;
               if (profile?.northPoleGuildMember !== true || typeof profile.id !== "string") return { error: "NotMember" };
-              const admission = await admitDiscord(profile.id, email, user.emailVerified === true);
+              const admission = await admitDiscord(profile.id);
               if (admission.kind === "deny") return { error: admission.error };
               return;
             }
@@ -305,7 +307,7 @@ export function createAuth(db: Db, options: CreateAuthOptions) {
                   .from(authAccounts)
                   .where(and(eq(authAccounts.userId, session.userId), eq(authAccounts.providerId, "discord")))
                   .limit(1);
-                const memberId = await memberForNewSession(identity.email, null, discordAccount?.accountId ?? null);
+                const memberId = await memberForNewSession(identity.email, discordAccount ? identity.name : null, discordAccount?.accountId ?? null);
                 if (!memberId) return false;
                 return { data: { ...session, ipAddress: null, userAgent: null } };
               },

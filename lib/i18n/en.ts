@@ -638,10 +638,10 @@ export const en: Strings = {
     confirmMessage: "Tap the button to sign in. The link works once.",
     confirmButton: "Sign in",
     linkInvalid: "The link is no longer valid: it may have been used already or expired. Ask for a new one.",
-    accessDenied: "Access denied: your email is not listed as an enabled member.",
+    accessDenied: "Access denied: use a Discord account that belongs to the Mars College server.",
     attemptedEmail: (email: string) => `You tried to sign in with: ${email}`,
     notMember:
-      "To sign in you need a membership card that is active for the current year. Use the same email you registered your card with.",
+      "You must be a member of the Mars College Discord server to sign in. Use the Discord account you use for the server.",
     membershipInactive:
       "Your membership card is not active for the current year. If you registered your card with another email address, sign in with that one: an admin will then merge your accounts.",
     renewMembership: "Renew your membership",
