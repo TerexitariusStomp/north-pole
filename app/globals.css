@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+:root {
+  /* Role tokens with the shadcn names (FlyLabs Playbook 2.2). The group's
+     colours (--primary, --accent, --background, --frame) and the tokens
+     computed from them (--primary-foreground, --primary-text, --muted-foreground,
+     --input, --ring...) are set on <html> by app/layout.tsx from
+     lib/brand/roles.ts, light and dark. Only colours no group changes live here;
+     roles.ts sets their dark values. */
+  --foreground: #2d2b29;
+  --card: #ffffff;
+  --card-foreground: #2d2b29;
+  --popover: #ffffff;
+  --popover-foreground: #2d2b29;
+  /* A faint neutral fill (shadcn muted and secondary) with its text. */
+  --muted: #f3f2f0;
+  --secondary: #f3f2f0;
+  --secondary-foreground: #58595b; /* secondary text, darker than muted-foreground */
+  --neutral: #adadad; /* fills and disabled states only: too light for text */
+  /* Danger: a fill with its text, red text (destructive), and a soft background. */
+  --danger: #c53030;
+  --danger-foreground: #ffffff;
+  --destructive: #c53030;
+  /* Text on the filled destructive button (FlyLabs Kit ui 1.1); dark in lib/brand/roles.ts. */
+  --destructive-foreground: #ffffff;
+  --danger-bg: #feecec;
+  --warning: #b45309; /* warning fills with white text, and warning text (AA, checked in the tests) */
+  --warning-foreground: #ffffff;
+  --warning-bg: #fef5ea;
+  --success: #2b7a3d;
+  --success-bg: #e9f6ec;
+  --border: rgba(88, 89, 91, 0.1);
+  /* --inverse is the dark button and toast fill (light in the dark theme)
+     with --inverse-foreground text; --tint is the colour of the faint fills
+     over a card (black in light, white in dark). */
+  --inverse: #2d2b29;
+  --inverse-foreground: #ffffff;
+  --tint: #000000;
+  /* The flylabs.ai logo's colours for the "by flylabs.ai" signature
+     (components/by-flylabs.tsx, Playbook 2.11): FlyLabs' own, not the
+     group's, so no brand changes them. The dark pair is in lib/brand/roles.ts. */
+  --flylabs-ai: #343bec;
+  --flylabs-spark: #925f00;
+  /* Height of a compact control: 40 px with a mouse, 44 px on touch. */
+  --control-h: 40px;
+  /* WeGrocery's shape for the kit primitives: 18 px cards and sheets, pill controls. */
+  --radius: 18px;
+  --control-radius: 9999px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-h: 44px;
+  }
+}
+
+/* The installed app on iPhone: iOS 26 draws a fade about 30pt tall under
+   its own status bar, over the top of the page, and it dims the header's
+   logo and avatar. The header keeps that much more room at the top there
+   (components/app-nav.tsx), so the fade falls on its empty background.
+   -webkit-touch-callout is only supported by WebKit on iOS. */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --standalone-top: 1.25rem;
+    }
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-frame: var(--frame);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-primary-bg: var(--primary-bg);
+  --color-primary-mid: color-mix(in srgb, var(--primary) 30%, transparent);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-text: var(--accent-text);
+  --color-accent-bg: var(--accent-bg);
+  --color-neutral: var(--neutral);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-bg: var(--danger-bg);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-bg: var(--warning-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-tint: var(--tint);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* Smallest text in the app: labels, badges, captions. Nothing goes under it. */
+  --text-label: 0.75rem;
+  /* Page titles (h1). */
+  --text-title: 1.25rem;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--line-height: 1.2;
+  /* Cards and sheets share one radius. */
+  --radius-card: 18px;
+  /* Cards are a 1px border, no shadow (FlyLabs Playbook 2.9). */
+  --shadow-card: none;
+  /* Inter for text, Geist for titles, JetBrains Mono only for short uppercase
+     labels (FlyLabs Playbook 2.1). Amounts are Inter with tabular-nums. */
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-geist-sans);
+  --font-heading: var(--font-geist-sans);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+body {
+  background: var(--frame);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  }
+}
+
+/* One focus outline for every brand: --ring is --primary-text, computed for
+   4.5:1 on the surfaces, well past the 3:1 a focus indicator needs. Unlayered on
+   purpose, so no utility (a stray focus:outline-none) can hide it. Browsers
+   show it for keyboard focus, and on fields for any focus. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Programmatic focus targets (a heading or <main> after a jump) stay plain. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+@layer base {
+  /* Tailwind 4 leaves buttons on the default arrow. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+}
+
+/* Small uppercase mono labels (section names, field captions, back links). */
+@utility label-caps {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Shared press feedback for buttons and tappable rows. */
+/* A small control (a 32 px avatar, a 28 px "?") with a 44 px touch area:
+   the area grows around it without moving anything. */
+@utility hit-44 {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@utility pressable {
+  transition: transform 120ms ease-out;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* iOS zooms the page when a focused field is under 16px. Unlayered on
+   purpose: it has to win over the text-* utilities on the fields. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

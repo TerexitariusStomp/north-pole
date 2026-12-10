@@ -1,0 +1,17 @@
+DROP TABLE IF EXISTS waste_events;
+DROP TABLE IF EXISTS leftover_posts;
+DROP TABLE IF EXISTS week_assignments;
+DROP TABLE IF EXISTS receipt_files;
+DROP TABLE IF EXISTS shopping_item_states;
+DROP TABLE IF EXISTS custom_order_items;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_tags_arrays;
+ALTER TABLE supplier_products DROP CONSTRAINT IF EXISTS supplier_products_tags_arrays;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_storage_class_check;
+ALTER TABLE supplier_products DROP CONSTRAINT IF EXISTS supplier_products_storage_class_check;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_actual_store_check;
+ALTER TABLE supplier_products DROP CONSTRAINT IF EXISTS supplier_products_actual_store_check;
+ALTER TABLE products DROP COLUMN IF EXISTS actual_store, DROP COLUMN IF EXISTS storage_class, DROP COLUMN IF EXISTS nutrition_category, DROP COLUMN IF EXISTS allergen_tags, DROP COLUMN IF EXISTS dietary_tags, DROP COLUMN IF EXISTS package_quantity, DROP COLUMN IF EXISTS package_unit, DROP COLUMN IF EXISTS purchase_unit;
+ALTER TABLE supplier_products DROP COLUMN IF EXISTS actual_store, DROP COLUMN IF EXISTS storage_class, DROP COLUMN IF EXISTS nutrition_category, DROP COLUMN IF EXISTS allergen_tags, DROP COLUMN IF EXISTS dietary_tags, DROP COLUMN IF EXISTS package_quantity, DROP COLUMN IF EXISTS package_unit, DROP COLUMN IF EXISTS purchase_unit;
+ALTER TABLE members DROP CONSTRAINT IF EXISTS members_camp_headcount_check;
+DROP INDEX IF EXISTS members_discord_user_id_uniq;
+ALTER TABLE members DROP COLUMN IF EXISTS discord_user_id, DROP COLUMN IF EXISTS camp_headcount, DROP COLUMN IF EXISTS costco_membership;

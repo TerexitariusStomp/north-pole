@@ -1,0 +1,121 @@
+import { redirect } from "next/navigation";
+import { nextAfterLogin } from "@/lib/auth/hosts";
+import { auth } from "@/auth";
+import Link from "next/link";
+import { getBrand } from "@/lib/brand/get-brand";
+import { getPaymentSettings } from "@/lib/payments/get-settings";
+import { t } from "@/lib/i18n";
+import { discordCredentials } from "@/lib/auth/config";
+import { LoginForm } from "./login-form";
+import { ShortcutButtons } from "./shortcut-buttons";
+import { DemoBanner } from "@/components/demo-banner";
+import { BrandLogo } from "@/components/brand-logo";
+import { SourceCodeLink } from "@/components/source-code-link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: t.login.pageTitle };
+
+type LoginPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const [brand, session, settings] = await Promise.all([getBrand(), auth(), getPaymentSettings()]);
+  // How a newcomer joins (lib/membership/signup.ts): a link to /aderisci.
+  const joinLabel =
+    settings.signupMode === "open" ? t.login.joinOpen : settings.signupMode === "request" ? t.login.joinRequest : null;
+  const params = await searchParams;
+  const error = typeof params.error === "string" ? params.error : null;
+  // Where the member was going (proxy.ts adds it, WGR-06): checked again here.
+  const next = nextAfterLogin(params.next);
+  const deniedMessage =
+    error === "AccessDenied"
+      ? t.login.accessDenied
+      : error === "NotMember"
+        ? t.login.notMember
+        : error === "MembershipInactive"
+          ? t.login.membershipInactive
+          : error === "MembershipCheckUnavailable"
+            ? t.login.membershipCheckUnavailable
+            : error === "SignupRequired"
+              ? t.login.signupRequired
+            : error === "LinkInvalid" || error === "INVALID_TOKEN" || error === "EXPIRED_TOKEN"
+              ? t.login.linkInvalid
+              : error === "failed_to_create_session" || error === "unable_to_create_session"
+                ? t.login.accessDenied
+                : null;
+  const hasDiscordAuth = discordCredentials(process.env) !== null;
+  const hasDevLogin = process.env.NODE_ENV !== "production" && Boolean(process.env.AUTH_DEV_LOGIN_EMAIL);
+  const isDemo = process.env.DEMO_MODE === "true";
+
+  if (session?.user?.email) {
+    redirect(next);
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col items-center justify-center p-6">
+      <div className="w-full overflow-hidden rounded-card border border-border bg-card shadow-card">
+        {/* The demo notice is the card's top edge, as wide as the card. */}
+        <DemoBanner />
+        <div className="p-6">
+        <div className="mb-4 flex justify-center">
+          <BrandLogo src={brand.logoUrl} alt="" shortName={brand.shortName} />
+        </div>
+        <h1 className="text-center text-title font-black text-foreground">{brand.appName}</h1>
+        <p className="mt-2 text-center text-sm text-secondary-foreground">
+          {isDemo ? t.login.demoMessage : hasDiscordAuth ? t.login.discordOnlyMessage : t.login.configMissing}
+        </p>
+        {deniedMessage ? (
+          <div role="alert" className="mt-3 space-y-1 rounded-xl border border-destructive/30 bg-danger-bg p-3 text-sm text-destructive">
+            <p>{deniedMessage}</p>
+            {error === "SignupRequired" ? (
+              <p>
+                <Link href="/aderisci" className="font-medium underline">
+                  {t.login.joinRequest}
+                </Link>
+              </p>
+            ) : null}
+            {error === "MembershipInactive" && brand.membershipUrl ? (
+              <p>
+                <a href={brand.membershipUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                  {t.login.renewMembership}
+                </a>
+              </p>
+            ) : null}
+            <p>
+              {t.login.contactSupport}{" "}
+              <a href={`mailto:${brand.supportEmail}`} className="font-medium underline">
+                {brand.supportEmail}
+              </a>
+            </p>
+          </div>
+        ) : null}
+        <div className="mt-6 space-y-3">
+          {isDemo ? null : <LoginForm googleEnabled={false} discordEnabled={hasDiscordAuth} emailEnabled={false} next={next} />}
+          {isDemo || hasDevLogin ? <ShortcutButtons demo={isDemo} dev={hasDevLogin} /> : null}
+        </div>
+        {joinLabel && !isDemo ? (
+          <p className="mt-4 text-center text-sm">
+            <Link href="/aderisci" className="inline-flex min-h-11 items-center font-semibold text-foreground underline">
+              {joinLabel}
+            </Link>
+          </p>
+        ) : null}
+        </div>
+      </div>
+      <footer className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+        {brand.privacyUrl ? (
+          <a href={brand.privacyUrl} target="_blank" rel="noopener noreferrer" className="text-secondary-foreground underline">
+            {t.login.privacyLink}
+          </a>
+        ) : null}
+        {brand.termsUrl ? (
+          <a href={brand.termsUrl} target="_blank" rel="noopener noreferrer" className="text-secondary-foreground underline">
+            {t.login.termsLink}
+          </a>
+        ) : null}
+        <SourceCodeLink />
+      </footer>
+    </main>
+  );
+}

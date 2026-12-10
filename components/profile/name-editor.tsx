@@ -1,0 +1,81 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/app-ui/toast";
+import { updateMyName } from "@/lib/actions/profile";
+import { t } from "@/lib/i18n";
+import { NAME_MAX_LENGTH } from "@/lib/profile/summary";
+import { Input } from "@/components/ui/input";
+
+// The name row of the Profile page: shows the name, edits it in place.
+export function NameEditor({ name }: { name: string }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name);
+  const [isPending, startTransition] = useTransition();
+
+  function save(event: React.FormEvent) {
+    event.preventDefault();
+    startTransition(async () => {
+      const result = await updateMyName(value);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      if (result.message) toast.success(result.message);
+      setEditing(false);
+      router.refresh();
+    });
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex min-h-[52px] items-center gap-3 px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-[14px] font-bold text-foreground">{t.profile.name}</div>
+          <div className="mt-0.5 break-words text-[12px] leading-snug text-secondary-foreground">{name}</div>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setValue(name);
+            setEditing(true);
+          }}
+        >
+          {t.profile.edit}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={save} className="px-4 py-3">
+      <label htmlFor="profile-name" className="text-[14px] font-bold text-foreground">
+        {t.profile.name}
+      </label>
+      <p className="mt-0.5 text-[12px] leading-snug text-secondary-foreground">{t.profile.nameHint}</p>
+      <Input
+        id="profile-name"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        maxLength={NAME_MAX_LENGTH}
+        autoComplete="name"
+        autoFocus
+        required
+        className="mt-2 rounded-xl focus:border-primary"
+      />
+      <div className="mt-3 flex gap-2">
+        <Button type="submit" variant="brand" size="sm" disabled={isPending || value.trim().length === 0}>
+          {t.common.save}
+        </Button>
+        <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={() => setEditing(false)}>
+          {t.common.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}

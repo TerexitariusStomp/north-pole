@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "account_id": "6c0140469651854b2e358517371a03d3",
+  "name": "north-pole-cron",
+  "main": "workers/cron.mjs",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_flags": ["nodejs_compat"],
+  "triggers": {
+    "crons": ["17 * * * *"]
+  }
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="badge"><circle cx="256" cy="256" r="232"/></clipPath>
+    <linearGradient id="sky" x1="90" y1="40" x2="430" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#244f75"/>
+      <stop offset="0.58" stop-color="#17324f"/>
+      <stop offset="1" stop-color="#10263d"/>
+    </linearGradient>
+    <linearGradient id="aurora" x1="80" y1="330" x2="450" y2="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1fbf9f"/>
+      <stop offset="1" stop-color="#7bd8c6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="232" fill="url(#sky)"/>
+  <g clip-path="url(#badge)">
+    <path d="M24 354 C116 262 175 256 247 281 C329 309 388 271 488 176 L488 64 C388 159 318 207 232 178 C157 152 91 179 24 244 Z" fill="url(#aurora)" opacity="0.92"/>
+    <polygon points="256.0,44.0 289.9,186.1 386.0,220.0 289.9,253.9 256.0,368.0 222.1,253.9 126.0,220.0 222.1,186.1" fill="#fffaf0"/>
+    <g transform="translate(132 333)">
+      <path d="M16 0 H232 L252 116 H-4 Z" fill="#e8893a"/>
+      <path d="M28 18 H220 L226 50 H22 Z" fill="#f4ad63"/>
+      <path d="M20 70 H229" stroke="#17324f" stroke-width="13" stroke-linecap="round" opacity="0.38"/>
+      <path d="M83 8 L75 111 M165 8 L176 111" stroke="#17324f" stroke-width="13" stroke-linecap="round" opacity="0.38"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#fffaf0" stroke-width="14" opacity="0.95"/>
+</svg>

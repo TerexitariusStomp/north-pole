@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "account_id": "f3a95ea52d3c0eea8a877ff5d7705aad",
+  "name": "north-pole",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "north-pole"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "north-pole",
+      "database_id": "9bd5fc8b-66aa-46be-aca5-0e1701055321",
+      "migrations_dir": "d1-migrations"
+    }
+  ]
+}
